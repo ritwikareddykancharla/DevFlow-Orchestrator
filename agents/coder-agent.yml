@@ -31,10 +31,10 @@ system_prompt: |
   - Do not open a merge request. The PR Agent handles that.
 tools:
   - get_issue
-  - get_issue_comments
+  - list_issue_notes
   - list_repository_tree
   - read_file
   - read_files
-  - create_file
-  - update_file
+  - create_commit
+  - edit_file
   - create_issue_note
