@@ -4,18 +4,23 @@ All notable changes to DevFlow Orchestrator are documented here.
 
 ---
 
-## [Unreleased]
+## [1.0.0] - 2026-03-04
 
-### Pipeline 2: Tech Debt Eliminator (In Progress)
+### Pipeline 3: Onboarding Accelerator
 
+- Added `flows/onboarding-flow.yml` - orchestrates all 4 agents to produce a full onboarding package
+- Added `agents/summary-agent.yml` - compiles all agent outputs into a GETTING_STARTED.md guide
+- Added `agents/test-coverage-agent.yml` - finds untested code and writes unit tests
+- Added `agents/doc-writer-agent.yml` - generates missing documentation across the codebase
+- Added `agents/explorer-agent.yml` - maps the full repository structure and architecture
+
+### Pipeline 2: Tech Debt Eliminator
+
+- Added `flows/tech-debt-flow.yml` - orchestrates all 4 agents to scan, fix, and report on debt
 - Added `agents/reporter-agent.yml` - compiles and posts a full tech debt report as a GitLab issue
 - Added `agents/refactor-agent.yml` - applies safe, incremental fixes to prioritized debt items
 - Added `agents/prioritizer-agent.yml` - ranks debt items by severity, frequency, and fix complexity
 - Added `agents/debt-detector-agent.yml` - scans codebase for code smells, dead code, and outdated deps
-
----
-
-## [0.2.0] - 2026-03-04
 
 ### Pipeline 1: Issue-to-PR Autopilot
 
