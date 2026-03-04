@@ -112,10 +112,10 @@ The core pipeline. Triggered when an issue is assigned to the AI flow. Delivers 
 
 | Agent | Responsibility | Tools |
 |---|---|---|
-| **Planner** | Parse issue, decompose into tasks | `get_issue`, `create_issue_note` |
-| **Coder** | Implement tasks as code | `read_file`, `list_repository_tree`, `create_file`, `update_file` |
-| **Test Writer** | Generate unit tests for new code | `read_file`, `create_file` |
-| **PR Agent** | Open MR with full context | `create_merge_request`, `create_note` |
+| **Planner** | Parse issue, decompose into tasks | `get_issue`, `list_repository_tree`, `read_file`, `create_issue_note` |
+| **Coder** | Implement tasks as code | `list_repository_tree`, `read_file`, `read_files`, `create_commit`, `edit_file`, `create_issue_note` |
+| **Test Writer** | Generate unit tests for new code | `list_repository_tree`, `read_file`, `read_files`, `create_commit`, `edit_file`, `create_issue_note` |
+| **PR Agent** | Open MR with full context | `get_issue`, `list_issue_notes`, `list_repository_tree`, `read_file`, `create_merge_request`, `create_issue_note` |
 
 ---
 
@@ -163,10 +163,10 @@ Runs alongside the Coder Agent on changed files, and can also be triggered indep
 
 | Agent | Responsibility | Tools |
 |---|---|---|
-| **Detector** | Scan codebase for debt | `read_file`, `read_files`, `list_repository_tree` |
-| **Prioritizer** | Rank debt by impact | `read_file` |
-| **Refactor** | Apply safe fixes | `read_file`, `update_file` |
-| **Reporter** | Post summary issue | `create_issue`, `create_issue_note` |
+| **Detector** | Scan codebase for debt | `list_repository_tree`, `read_file`, `read_files`, `create_issue_note` |
+| **Prioritizer** | Rank debt by impact | `get_issue`, `list_issue_notes`, `create_issue_note` |
+| **Refactor** | Apply safe incremental fixes | `list_repository_tree`, `read_file`, `read_files`, `edit_file`, `create_commit`, `create_issue_note` |
+| **Reporter** | Post summary issue | `get_issue`, `list_issue_notes`, `create_issue`, `create_issue_note` |
 
 ---
 
@@ -193,29 +193,39 @@ Triggered manually or on a schedule. Produces a complete onboarding package for 
  │                  │    Updates existing docs
  └────────┬─────────┘
           │
-          ├──────────────────────────┐
-          ▼                          ▼
- ┌──────────────────┐      ┌──────────────────┐
- │ Test Coverage    │      │  Summary Agent   │
- │ Agent            │      │                  │
- │                  │      │ Creates a         │
- │ Finds untested   │      │ "Getting Started" │
- │ code paths       │      │ guide with:       │
- │ Writes tests     │      │ - Architecture   │
- │ Commits them     │      │ - Setup steps    │
- └──────────────────┘      │ - Key concepts   │
-                           │ - Where to start │
-                           └──────────────────┘
+          ▼
+ ┌──────────────────┐
+ │ Test Coverage    │
+ │ Agent            │
+ │                  │
+ │ Finds untested   │
+ │ code paths       │
+ │ Writes tests     │
+ │ Commits them     │
+ └────────┬─────────┘
+          │
+          ▼
+ ┌──────────────────┐
+ │  Summary Agent   │
+ │                  │
+ │ Creates a        │
+ │ GETTING_STARTED  │
+ │ .md guide with:  │
+ │ - Architecture   │
+ │ - Setup steps    │
+ │ - Key concepts   │
+ │ - Where to start │
+ └──────────────────┘
 ```
 
 ### Agents
 
 | Agent | Responsibility | Tools |
 |---|---|---|
-| **Explorer** | Map repo structure and architecture | `list_repository_tree`, `read_file`, `read_files` |
-| **Doc Writer** | Generate missing documentation | `read_file`, `create_file`, `update_file` |
-| **Test Coverage** | Find untested code, write tests | `read_file`, `list_repository_tree`, `create_file` |
-| **Summary** | Create getting-started guide | `create_file`, `create_issue` |
+| **Explorer** | Map repo structure and architecture | `list_repository_tree`, `read_file`, `read_files`, `create_issue_note` |
+| **Doc Writer** | Generate missing documentation | `list_repository_tree`, `read_file`, `read_files`, `edit_file`, `create_commit`, `create_issue_note` |
+| **Test Coverage** | Find untested code, write tests | `list_repository_tree`, `read_file`, `read_files`, `create_commit`, `edit_file`, `create_issue_note` |
+| **Summary** | Create getting-started guide | `list_repository_tree`, `read_file`, `create_commit`, `create_issue_note` |
 
 ---
 
@@ -332,10 +342,10 @@ The **Coder Agent** from Pipeline 1 feeds directly into the **Debt Eliminator** 
 
 - [x] Code Assistant Agent (baseline)
 - [x] Code Review Flow (baseline)
-- [ ] Issue-to-PR Autopilot flow
-- [ ] Tech Debt Eliminator flow
-- [ ] Onboarding Accelerator flow
-- [ ] Cross-pipeline orchestration
+- [x] Issue-to-PR Autopilot flow
+- [x] Tech Debt Eliminator flow
+- [x] Onboarding Accelerator flow
+- [x] Cross-pipeline orchestration
 - [ ] Scheduled debt scanning via CI
 
 ---
