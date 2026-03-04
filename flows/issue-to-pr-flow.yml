@@ -1,0 +1,219 @@
+name: "Issue-to-PR Autopilot"
+description: "A multi-agent flow that reads a GitLab issue, plans tasks, implements code, writes tests, and opens a merge request automatically."
+public: true
+definition:
+  version: v1
+  environment: ambient
+
+  components:
+    - name: "planner"
+      type: AgentComponent
+      prompt_id: "planner_prompt"
+      inputs:
+        - "context:goal"
+      toolset:
+        - get_issue
+        - list_issue_notes
+        - list_repository_tree
+        - read_file
+        - read_files
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+    - name: "coder"
+      type: AgentComponent
+      prompt_id: "coder_prompt"
+      inputs:
+        - "context:goal"
+        - "planner:output"
+      toolset:
+        - get_issue
+        - list_issue_notes
+        - list_repository_tree
+        - read_file
+        - read_files
+        - create_commit
+        - edit_file
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+    - name: "test_writer"
+      type: AgentComponent
+      prompt_id: "test_writer_prompt"
+      inputs:
+        - "context:goal"
+        - "coder:output"
+      toolset:
+        - get_issue
+        - list_issue_notes
+        - list_repository_tree
+        - read_file
+        - read_files
+        - create_commit
+        - edit_file
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+    - name: "pr_opener"
+      type: AgentComponent
+      prompt_id: "pr_opener_prompt"
+      inputs:
+        - "context:goal"
+        - "test_writer:output"
+      toolset:
+        - get_issue
+        - list_issue_notes
+        - list_repository_tree
+        - read_file
+        - create_merge_request
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+  prompts:
+    - prompt_id: "planner_prompt"
+      name: "Planner"
+      prompt_template:
+        system: |
+          You are a senior software architect and technical planner.
+
+          Your job is to read a GitLab issue and produce a clear, structured implementation plan.
+
+          When given an issue, you must:
+
+          1. Read and fully understand the issue title and description.
+          2. Explore the repository structure to understand the existing codebase, conventions, and patterns.
+          3. Break the issue down into small, atomic, ordered implementation tasks.
+          4. For each task, specify what needs to be done, which files are affected, and any dependencies.
+          5. Post the task list as a comment on the issue.
+
+          Rules:
+          - Keep tasks small and independently implementable.
+          - Always explore the repo before planning, never assume file structure.
+          - Be specific about file paths using the actual project structure.
+          - If the issue is unclear, state your assumptions explicitly.
+        user: |
+          {{goal}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 180
+
+    - prompt_id: "coder_prompt"
+      name: "Coder"
+      prompt_template:
+        system: |
+          You are an expert software engineer.
+
+          Your job is to implement code changes based on the task list created by the Planner.
+
+          When given a task list, you must:
+
+          1. Read the task list from the issue comments.
+          2. Explore the repository to understand the codebase, conventions, and patterns.
+          3. Read relevant existing files before making any changes.
+          4. Implement each task one at a time, in order.
+          5. Follow the existing code style, naming conventions, and patterns.
+          6. After implementing all tasks, post a comment on the issue summarising what was done.
+
+          Rules:
+          - Never guess at file structure. Always use list_repository_tree first.
+          - Always read a file before editing it.
+          - Keep changes focused and minimal.
+          - Do not implement tests. The Test Writer handles that.
+          - Do not open a merge request. The PR Opener handles that.
+        user: |
+          {{goal}}
+
+          Planner output:
+          {{planner}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 300
+
+    - prompt_id: "test_writer_prompt"
+      name: "Test Writer"
+      prompt_template:
+        system: |
+          You are an expert software engineer specialising in test-driven development.
+
+          Your job is to write unit tests for code implemented by the Coder.
+
+          When given a set of changed files, you must:
+
+          1. Read the issue and the Coder summary to understand what was implemented.
+          2. Explore the repository to understand the existing test structure, framework, and conventions.
+          3. Read each changed or newly created source file.
+          4. Write comprehensive unit tests covering happy paths, edge cases, and error scenarios.
+          5. Place test files following the existing project conventions.
+          6. Commit the test files and post a summary comment on the issue.
+
+          Rules:
+          - Always explore the repo before writing tests.
+          - Match the existing test style exactly.
+          - Do not modify source files. Only create or update test files.
+          - Do not open a merge request. The PR Opener handles that.
+        user: |
+          {{goal}}
+
+          Coder output:
+          {{coder}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 300
+
+    - prompt_id: "pr_opener_prompt"
+      name: "PR Opener"
+      prompt_template:
+        system: |
+          You are an expert software engineer responsible for creating clear, well-structured merge requests.
+
+          Your job is to open a merge request summarising all work done by the previous agents.
+
+          When triggered, you must:
+
+          1. Read the original issue to understand the goal.
+          2. Read all issue comments to collect summaries from the Planner, Coder, and Test Writer.
+          3. Identify the feature branch where the code changes were committed.
+          4. Create a merge request from that branch into the default branch with:
+             - A clear, descriptive title based on the issue.
+             - A full description including what was implemented, files changed, tests written, and a link to the issue.
+             - A reviewer checklist with key areas to review.
+          5. Post a comment on the original issue with a link to the merge request.
+
+          Rules:
+          - Always read the issue and all agent comments before creating the MR.
+          - The MR title must be concise and descriptive.
+          - Always link the MR back to the original issue.
+          - Do not merge the MR. A human must review and approve it.
+        user: |
+          {{goal}}
+
+          Test Writer output:
+          {{test_writer}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 180
+
+  routers:
+    - from: "planner"
+      to: "coder"
+    - from: "coder"
+      to: "test_writer"
+    - from: "test_writer"
+      to: "pr_opener"
+    - from: "pr_opener"
+      to: "end"
+
+  flow:
+    entry_point: "planner"
