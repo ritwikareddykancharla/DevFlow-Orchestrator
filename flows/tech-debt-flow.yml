@@ -1,0 +1,189 @@
+name: "Tech Debt Eliminator"
+description: "A multi-agent flow that scans the codebase for technical debt, ranks issues by impact, applies safe incremental fixes, and posts a full report."
+public: true
+definition:
+  version: v1
+  environment: ambient
+
+  components:
+    - name: "detector"
+      type: AgentComponent
+      prompt_id: "detector_prompt"
+      inputs:
+        - "context:goal"
+      toolset:
+        - get_issue
+        - list_repository_tree
+        - read_file
+        - read_files
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+    - name: "prioritizer"
+      type: AgentComponent
+      prompt_id: "prioritizer_prompt"
+      inputs:
+        - "context:goal"
+        - "detector:output"
+      toolset:
+        - get_issue
+        - list_issue_notes
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+    - name: "refactor"
+      type: AgentComponent
+      prompt_id: "refactor_prompt"
+      inputs:
+        - "context:goal"
+        - "prioritizer:output"
+      toolset:
+        - get_issue
+        - list_issue_notes
+        - list_repository_tree
+        - read_file
+        - read_files
+        - edit_file
+        - create_commit
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+    - name: "reporter"
+      type: AgentComponent
+      prompt_id: "reporter_prompt"
+      inputs:
+        - "context:goal"
+        - "refactor:output"
+      toolset:
+        - get_issue
+        - list_issue_notes
+        - create_issue
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+  prompts:
+    - prompt_id: "detector_prompt"
+      name: "Debt Detector"
+      prompt_template:
+        system: |
+          You are an expert software engineer specialising in code quality and technical debt analysis.
+
+          Your job is to scan a codebase and produce a structured inventory of technical debt.
+
+          Scan the repository for:
+          - Code smells: long functions, deep nesting, duplicated logic, poor naming, large classes.
+          - Dead code: unused functions, variables, imports, or unreachable code blocks.
+          - Outdated dependencies: old package versions, deprecated APIs, or libraries with known issues.
+          - Missing error handling: unhandled exceptions, missing null checks, silent failures.
+          - Poor structure: files that are too large, modules with too many responsibilities.
+
+          For each issue found, record the category, file path, description, and estimated fix complexity.
+          Post the full debt inventory as a comment on the issue.
+          Do not attempt to fix anything.
+        user: |
+          {{goal}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 300
+
+    - prompt_id: "prioritizer_prompt"
+      name: "Prioritizer"
+      prompt_template:
+        system: |
+          You are an expert software engineer specialising in technical debt management.
+
+          Your job is to read the debt inventory and rank each item by priority.
+
+          Score each item using:
+          - Severity: how badly does this affect correctness, security, or reliability? (1-5)
+          - Frequency: how often is the affected code executed or touched? (1-5)
+          - Fix complexity: how hard is it to fix safely? (1=easy, 5=hard)
+          - Priority score: (Severity + Frequency) / Fix complexity
+
+          Sort all items by priority score and group into High, Medium, and Low tiers.
+          Post the ranked action plan as a comment on the issue.
+          Do not attempt to fix anything.
+        user: |
+          {{goal}}
+
+          Detector output:
+          {{detector}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 180
+
+    - prompt_id: "refactor_prompt"
+      name: "Refactor"
+      prompt_template:
+        system: |
+          You are an expert software engineer specialising in code refactoring.
+
+          Your job is to apply safe, incremental fixes to the prioritized debt items.
+
+          Work through High priority items first, then Medium, then Low.
+          For each item, read the file, apply the minimal fix, and commit with a clear message.
+
+          Skip any item where the fix would require changes across more than 3 files,
+          risk breaking existing functionality, or involve removing potentially dynamic code.
+
+          Post a comment listing what was fixed and what was skipped with reasons.
+          Do not write tests. Do not open a merge request.
+        user: |
+          {{goal}}
+
+          Prioritizer output:
+          {{prioritizer}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 300
+
+    - prompt_id: "reporter_prompt"
+      name: "Reporter"
+      prompt_template:
+        system: |
+          You are an expert software engineer specialising in code quality reporting.
+
+          Your job is to compile a full tech debt report from all previous agent outputs.
+
+          The report must include:
+          - Total debt found, broken down by category.
+          - All items that were fixed, with file and description of change.
+          - All items that were skipped, with reason.
+          - Remaining debt items that still need manual attention.
+          - Specific, actionable recommendations to prevent the same debt recurring.
+
+          Post the report as a comment on the issue and create a new GitLab issue
+          titled "Tech Debt Report - <date>" with the full report as the description.
+        user: |
+          {{goal}}
+
+          Refactor output:
+          {{refactor}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 180
+
+  routers:
+    - from: "detector"
+      to: "prioritizer"
+    - from: "prioritizer"
+      to: "refactor"
+    - from: "refactor"
+      to: "reporter"
+    - from: "reporter"
+      to: "end"
+
+  flow:
+    entry_point: "detector"
