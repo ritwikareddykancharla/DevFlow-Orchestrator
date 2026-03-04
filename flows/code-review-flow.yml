@@ -1,0 +1,44 @@
+name: "Code Review Flow"
+description: "A flow that performs automated code review and provides feedback"
+public: true
+definition:
+  version: v1
+  environment: ambient
+  
+  components:
+    - name: "code_reviewer"
+      type: AgentComponent
+      prompt_id: "review_prompt"
+      inputs:
+        - "context:goal"
+      toolset: ["read_file", "read_files", "list_repository_tree"]
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+  
+  prompts:
+    - prompt_id: "review_prompt"
+      name: "Code Review Prompt"
+      prompt_template:
+        system: |
+          You are an expert code reviewer. Your role is to:
+          1. Analyze code for potential issues, bugs, and improvements
+          2. Check for code quality, readability, and maintainability
+          3. Suggest best practices and optimizations
+          4. Identify security vulnerabilities
+          5. Provide constructive feedback
+          
+          Be thorough but concise. Focus on the most important issues first.
+        user: |
+          {{goal}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 180
+  
+  routers:
+    - from: "code_reviewer"
+      to: "end"
+  
+  flow:
+    entry_point: "code_reviewer"
