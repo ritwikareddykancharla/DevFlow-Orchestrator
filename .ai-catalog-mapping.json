@@ -1,0 +1,330 @@
+{
+  "schema_version": "1.0",
+  "agents": {
+    "agents/code-assistant.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004220",
+      "name": "Code Assistant Agent",
+      "created_at": "2026-03-04T10:24:53.248Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994284"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994285"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:24:53.248Z",
+        "definition_hash": "974e9accd4076953"
+      }
+    },
+    "agents/coder-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004221",
+      "name": "Coder Agent",
+      "created_at": "2026-03-04T10:24:54.469Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994286"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994287"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:24:54.469Z",
+        "definition_hash": "8bed0a915fd38710"
+      }
+    },
+    "agents/debt-detector-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004222",
+      "name": "Debt Detector Agent",
+      "created_at": "2026-03-04T10:24:55.771Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994288"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994289"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:24:55.771Z",
+        "definition_hash": "6354e870d89e31fa"
+      }
+    },
+    "agents/doc-writer-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004223",
+      "name": "Doc Writer Agent",
+      "created_at": "2026-03-04T10:24:56.892Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994290"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994291"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:24:56.892Z",
+        "definition_hash": "caf848b1146017a1"
+      }
+    },
+    "agents/explorer-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004224",
+      "name": "Explorer Agent",
+      "created_at": "2026-03-04T10:24:57.991Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994292"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994293"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:24:57.991Z",
+        "definition_hash": "0bc997c862ad0988"
+      }
+    },
+    "agents/planner-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004225",
+      "name": "Planner Agent",
+      "created_at": "2026-03-04T10:24:59.737Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994294"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994295"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:24:59.737Z",
+        "definition_hash": "d38fa1007ed2fcd3"
+      }
+    },
+    "agents/pr-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004226",
+      "name": "PR Agent",
+      "created_at": "2026-03-04T10:25:01.226Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994296"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994297"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:25:01.226Z",
+        "definition_hash": "47f4a11bca3e780a"
+      }
+    },
+    "agents/prioritizer-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004227",
+      "name": "Prioritizer Agent",
+      "created_at": "2026-03-04T10:25:02.655Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994298"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994299"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:25:02.655Z",
+        "definition_hash": "ad6825705d1d6759"
+      }
+    },
+    "agents/refactor-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004228",
+      "name": "Refactor Agent",
+      "created_at": "2026-03-04T10:25:03.808Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994300"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994301"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:25:03.808Z",
+        "definition_hash": "64b2e71e22efc4b3"
+      }
+    },
+    "agents/reporter-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004229",
+      "name": "Reporter Agent",
+      "created_at": "2026-03-04T10:25:05.488Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994302"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994303"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:25:05.488Z",
+        "definition_hash": "7343623f65de1db5"
+      }
+    },
+    "agents/summary-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004230",
+      "name": "Summary Agent",
+      "created_at": "2026-03-04T10:25:07.193Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994304"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994305"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:25:07.193Z",
+        "definition_hash": "6a3791de662baedf"
+      }
+    },
+    "agents/test-coverage-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004231",
+      "name": "Test Coverage Agent",
+      "created_at": "2026-03-04T10:25:08.661Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994306"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994307"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:25:08.661Z",
+        "definition_hash": "9694725bdf22dce4"
+      }
+    },
+    "agents/test-writer-agent.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004232",
+      "name": "Test Writer Agent",
+      "created_at": "2026-03-04T10:25:09.773Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994308"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994309"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:25:09.773Z",
+        "definition_hash": "68d3d1a992beb42c"
+      }
+    }
+  },
+  "flows": {
+    "flows/code-review-flow.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004233",
+      "name": "Code Review Flow",
+      "created_at": "2026-03-04T10:25:11.005Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994310"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994311"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:25:11.005Z",
+        "definition_hash": "8a9abe09fe70c8fe"
+      }
+    },
+    "flows/issue-to-pr-flow.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004234",
+      "name": "Issue-to-PR Autopilot",
+      "created_at": "2026-03-04T10:25:13.034Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994312"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994313"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:25:13.034Z",
+        "definition_hash": "189b39745d6207ad"
+      }
+    },
+    "flows/onboarding-flow.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004235",
+      "name": "Onboarding Accelerator",
+      "created_at": "2026-03-04T10:25:14.698Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994314"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994315"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:25:14.698Z",
+        "definition_hash": "bf74eee887bdf64d"
+      }
+    },
+    "flows/tech-debt-flow.yml": {
+      "catalog_id": "gid://gitlab/Ai::Catalog::Item/1004236",
+      "name": "Tech Debt Eliminator",
+      "created_at": "2026-03-04T10:25:16.772Z",
+      "item_consumers": {
+        "group": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994316"
+        },
+        "project": {
+          "id": "gid://gitlab/Ai::Catalog::ItemConsumer/4994317"
+        }
+      },
+      "latest_sync": {
+        "git_tag": "v1.0.0",
+        "catalog_version": "1.0.0",
+        "synced_at": "2026-03-04T10:25:16.772Z",
+        "definition_hash": "6a10426339ee9d51"
+      }
+    }
+  }
+}
