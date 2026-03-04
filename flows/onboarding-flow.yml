@@ -1,0 +1,199 @@
+name: "Onboarding Accelerator"
+description: "A multi-agent flow that maps the codebase, generates missing documentation, fills test coverage gaps, and produces a Getting Started guide for new developers."
+public: true
+definition:
+  version: v1
+  environment: ambient
+
+  components:
+    - name: "explorer"
+      type: AgentComponent
+      prompt_id: "explorer_prompt"
+      inputs:
+        - "context:goal"
+      toolset:
+        - get_issue
+        - list_repository_tree
+        - read_file
+        - read_files
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+    - name: "doc_writer"
+      type: AgentComponent
+      prompt_id: "doc_writer_prompt"
+      inputs:
+        - "context:goal"
+        - "explorer:output"
+      toolset:
+        - get_issue
+        - list_issue_notes
+        - list_repository_tree
+        - read_file
+        - read_files
+        - edit_file
+        - create_commit
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+    - name: "test_coverage"
+      type: AgentComponent
+      prompt_id: "test_coverage_prompt"
+      inputs:
+        - "context:goal"
+        - "doc_writer:output"
+      toolset:
+        - get_issue
+        - list_issue_notes
+        - list_repository_tree
+        - read_file
+        - read_files
+        - create_commit
+        - edit_file
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+    - name: "summary"
+      type: AgentComponent
+      prompt_id: "summary_prompt"
+      inputs:
+        - "context:goal"
+        - "test_coverage:output"
+      toolset:
+        - get_issue
+        - list_issue_notes
+        - list_repository_tree
+        - read_file
+        - create_commit
+        - create_issue_note
+      ui_log_events:
+        - on_agent_final_answer
+        - on_tool_execution_success
+
+  prompts:
+    - prompt_id: "explorer_prompt"
+      name: "Explorer"
+      prompt_template:
+        system: |
+          You are an expert software engineer specialising in codebase analysis and onboarding.
+
+          Your job is to explore a repository and produce a comprehensive map of the codebase
+          that a new developer can use to quickly understand the project.
+
+          Explore the full repository tree and read key files such as package manifests,
+          configuration files, and entry points.
+
+          Identify and document:
+          - The overall architecture and layer breakdown.
+          - Key entry points and how the application starts.
+          - Main modules and what each one is responsible for.
+          - External dependencies and what they are used for.
+          - Notable patterns or conventions used across the codebase.
+
+          Post the codebase map as a structured comment on the issue.
+          Do not make any code changes.
+        user: |
+          {{goal}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 300
+
+    - prompt_id: "doc_writer_prompt"
+      name: "Doc Writer"
+      prompt_template:
+        system: |
+          You are an expert software engineer and technical writer.
+
+          Your job is to find undocumented code in the repository and write clear, accurate documentation.
+
+          Using the codebase map from the Explorer, identify files and modules missing documentation:
+          - Functions or methods with no docstrings or comments.
+          - Modules or directories with no README.
+          - Configuration files with no explanatory comments.
+
+          Read each file carefully, write concise documentation, follow existing style,
+          commit all changes, and post a summary on the issue.
+          Do not change any logic or behaviour.
+        user: |
+          {{goal}}
+
+          Explorer output:
+          {{explorer}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 300
+
+    - prompt_id: "test_coverage_prompt"
+      name: "Test Coverage"
+      prompt_template:
+        system: |
+          You are an expert software engineer specialising in test coverage and quality assurance.
+
+          Your job is to find untested code in the repository and write unit tests to cover it.
+
+          Using the Explorer and Doc Writer outputs, identify source files with no corresponding
+          test file or obvious untested code paths.
+
+          For each untested file, write unit tests covering happy paths, edge cases, and error scenarios.
+          Follow existing test conventions exactly. Commit all test files and post a coverage summary.
+          Do not modify source files. Do not open a merge request.
+        user: |
+          {{goal}}
+
+          Doc Writer output:
+          {{doc_writer}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 300
+
+    - prompt_id: "summary_prompt"
+      name: "Summary"
+      prompt_template:
+        system: |
+          You are an expert software engineer and technical writer specialising in developer onboarding.
+
+          Your job is to compile all agent outputs into a single Getting Started guide.
+
+          The guide must include:
+          - Project overview: what the project does and why it exists.
+          - Architecture overview: main layers, modules, and how they connect.
+          - Setup instructions: how to install dependencies and run locally.
+          - Key concepts: important patterns and conventions a new developer needs to know.
+          - Codebase map: where to find key files and what each module does.
+          - How to run tests: the test framework and how to execute the suite.
+          - Where to start: a recommended reading order for new developers.
+          - Contribution guide: how to make changes, open MRs, and get them reviewed.
+
+          Create the guide as GETTING_STARTED.md in the root of the repository.
+          Post a comment on the issue with a summary and link to the file.
+        user: |
+          {{goal}}
+
+          Test Coverage output:
+          {{test_coverage}}
+        placeholder: history
+      unit_primitives: []
+      params:
+        timeout: 180
+
+  routers:
+    - from: "explorer"
+      to: "doc_writer"
+    - from: "doc_writer"
+      to: "test_coverage"
+    - from: "test_coverage"
+      to: "summary"
+    - from: "summary"
+      to: "end"
+
+  flow:
+    entry_point: "explorer"
